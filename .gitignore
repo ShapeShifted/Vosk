@@ -1,0 +1,4 @@
+node_modules
+uploads
+.env
+vosk-model-en-us-0.22
