@@ -1,6 +1,7 @@
 const express = require('express'); //handles routing and request
 const multer = require('multer'); //handles file uploads
 const { setLogLevel, Model, Recognizer } = require('vosk');
+const fs = require('fs');
 const { existsSync } = require("fs");
 const { spawn } = require("child_process");
 
@@ -20,6 +21,7 @@ setLogLevel(0);
 const model = new Model(MODEL_PATH);
 
 app.post('/transcribe', upload.single('audio'), async (req, res) => {
+    const startTime = Date.now(); // Start timing
     if (!req.file) {
         return res.status(400).send('No audio file uploaded.');
     }
@@ -69,6 +71,10 @@ app.post('/transcribe', upload.single('audio'), async (req, res) => {
 
     ffmpeg_run.on('close', (code, signal) => { //when ffmpeg finishes
         try{
+            const endTime = Date.now(); // End timing
+            const duration = (endTime - startTime) / 1000; // seconds
+            console.log(`Transcription completed in ${duration.toFixed(2)} seconds.`);
+            
             console.log('FFmpeg process closed. Code:', code, 'Signal:', signal);
             const final = rec.finalResult();
             fullResult += final.text;
